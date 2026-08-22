@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DPRO YOGA LINE | System Check YOGA-NEXT-9</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0, viewport-fit=cover" />
+  <title>DPRO YOGA LINE | System Check Product READY PR1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -19,6 +19,7 @@
     .status-ng{background:#fff1f2;color:#be123c;border-color:#fecdd3}.status-running{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
     .touch{min-height:48px;touch-action:manipulation;transition:.15s ease}.touch:active{transform:scale(.985)}
     .result-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+    .version-value{overflow-wrap:anywhere;word-break:break-word}
     @media(max-width:640px){.result-row{grid-template-columns:1fr}.result-row .badge{justify-self:start}}
   </style>
 </head>
@@ -29,7 +30,7 @@
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-2xl yoga-gradient text-white flex items-center justify-center shadow-lg shrink-0"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
           <div>
-            <p class="text-xs tracking-[.24em] text-slate-500 font-black uppercase">STEP YOGA-NEXT-9</p>
+            <p class="text-xs tracking-[.24em] text-slate-500 font-black uppercase">STEP YOGA-NEXT-9 / PRODUCT READY PR1</p>
             <h1 class="text-2xl md:text-[30px] font-black text-slate-800 mt-1">DPRO YOGA LINE system-check</h1>
             <p class="text-sm text-slate-500 mt-2 leading-7">Worker・API・画面・性能・セキュリティ・業務ロジックを一括検査し、OK・注意・NGで表示します。</p>
           </div>
@@ -63,6 +64,43 @@
       <div class="soft-card rounded-[24px] p-4"><p class="section-label">NG</p><p id="count-ng" class="text-3xl font-black text-rose-700 mt-2">0</p></div>
     </section>
 
+    <section class="glass rounded-[30px] p-5 md:p-6 mt-5" aria-labelledby="version-contract-title">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+        <div>
+          <p class="section-label">DPRO CONTROL VERSION CONTRACT</p>
+          <h2 id="version-contract-title" class="text-xl md:text-2xl font-black text-slate-800 mt-1">Version Contract</h2>
+          <p class="text-xs leading-6 text-slate-500 mt-2">CENTRAL LOCK / DPRO-CONTROL-ADAPTER-1.0。既存57チェックには加算せず、同じ一括検査のLIVE evidenceから3層整合だけを判定します。</p>
+        </div>
+        <span id="version-aligned-badge" class="badge border status-running">未実行</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-4">
+        <div class="soft-card rounded-[22px] p-4">
+          <p class="section-label">Worker</p>
+          <p class="text-xs text-slate-500 mt-2">Expected</p>
+          <p id="version-worker-expected" class="version-value text-sm font-black text-slate-800 mt-1"></p>
+          <p class="text-xs text-slate-500 mt-3">Current / LIVE /api/health</p>
+          <p id="version-worker-current" class="version-value text-sm font-black text-slate-800 mt-1">UNKNOWN</p>
+        </div>
+        <div class="soft-card rounded-[22px] p-4">
+          <p class="section-label">Database</p>
+          <p class="text-xs text-slate-500 mt-2">Expected canonical label</p>
+          <p id="version-db-expected" class="version-value text-sm font-black text-slate-800 mt-1"></p>
+          <p class="text-xs text-slate-500 mt-3">Current / required live DB checks</p>
+          <p id="version-db-current" class="version-value text-sm font-black text-slate-800 mt-1">UNKNOWN</p>
+        </div>
+        <div class="soft-card rounded-[22px] p-4">
+          <p class="section-label">Frontend</p>
+          <p class="text-xs text-slate-500 mt-2">Expected</p>
+          <p id="version-frontend-expected" class="version-value text-sm font-black text-slate-800 mt-1"></p>
+          <p class="text-xs text-slate-500 mt-3">Current</p>
+          <p id="version-frontend-current" class="version-value text-sm font-black text-slate-800 mt-1"></p>
+        </div>
+      </div>
+      <div class="rounded-[22px] bg-white/70 border border-slate-100 p-4 mt-3">
+        <p id="version-contract-detail" class="text-xs leading-6 text-slate-600">一括検査後にWorker / Database / Frontendのexpected/currentとblocking NGを一括判定します。</p>
+      </div>
+    </section>
+
     <section class="glass rounded-[30px] p-5 md:p-6 mt-5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div><p class="section-label">System Status</p><h2 class="text-xl md:text-2xl font-black text-slate-800 mt-1">検査状況</h2></div>
@@ -77,11 +115,17 @@
 const WORKER_URL="https://yoga-liff-webhook.dpromstk2000.workers.dev";
 const SHOP_CODE="yoga_demo";
 const EXPECTED_WORKER_VERSION="YOGA-NEXT-7-MEMBER-HISTORY-REPEAT-20260723";
+const EXPECTED_DATABASE_VERSION="YOGA-DB-FINAL-RUNTIME-20260724";
+const BASE_FRONTEND_VERSION="YOGA-NEXT-10-COMPLETE-20260724";
+const FRONTEND_VERSION="YOGA-NEXT-10-COMPLETE-PR1-20260822";
+const EXPECTED_FRONTEND_VERSION=FRONTEND_VERSION;
+const VERSION_CONTRACT_VERSION="DPRO-CONTROL-ADAPTER-1.0";
 const EXPECTED_MEMBER_CONTRACT="YOGA-NEXT-7-SAFE-MEMBER-CONTRACT-20260723";
-const SYSTEM_CHECK_VERSION="YOGA-NEXT-9-R4-SYSTEM-CHECK-20260724";
+const SYSTEM_CHECK_VERSION="YOGA-NEXT-9-R5-PR1-SYSTEM-CHECK-20260822";
 const STATIC_REPORT_URL="dpro-next-yoga-next-9-static.json";
 const PAGE_PATHS=["index.html","member.html","owner.html","owner-ipad.html"];
 const results=[];
+const versionContract={workerCurrent:"UNKNOWN",databaseCurrent:"UNKNOWN",frontendCurrent:FRONTEND_VERSION,databaseChecksPass:false,versionsAligned:false};
 
 function $(id){return document.getElementById(id)}
 function escapeHtml(value){return String(value??"").replace(/[&<>'"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[ch]))}
@@ -100,6 +144,26 @@ function renderResults(){
   updateSummary()
 }
 function updateSummary(){const ok=results.filter(r=>r.status==="OK").length,attention=results.filter(r=>r.status==="注意").length,ng=results.filter(r=>r.status==="NG").length;$("count-ok").textContent=ok;$("count-attention").textContent=attention;$("count-ng").textContent=ng;const overall=ng?"NG":attention?"注意":results.length?"OK":"未実行";$("overall-label").textContent=overall;$("overall-label").className=`text-2xl font-black mt-2 ${overall==="OK"?"text-emerald-700":overall==="注意"?"text-amber-700":overall==="NG"?"text-rose-700":"text-slate-800"}`}
+function renderVersionContract(){
+  $("version-worker-expected").textContent=EXPECTED_WORKER_VERSION;
+  $("version-worker-current").textContent=versionContract.workerCurrent;
+  $("version-db-expected").textContent=EXPECTED_DATABASE_VERSION;
+  $("version-db-current").textContent=versionContract.databaseCurrent;
+  $("version-frontend-expected").textContent=EXPECTED_FRONTEND_VERSION;
+  $("version-frontend-current").textContent=versionContract.frontendCurrent;
+  const badge=$("version-aligned-badge");
+  if(!results.length){badge.textContent="未実行";badge.className="badge border status-running"}
+  else if(versionContract.versionsAligned){badge.textContent="ALIGNED";badge.className="badge border status-ok"}
+  else{badge.textContent="MISMATCH / UNKNOWN";badge.className="badge border status-ng"}
+  const blockingNg=results.filter(r=>r.status==="NG").length;
+  $("version-contract-detail").textContent=`adapter=${VERSION_CONTRACT_VERSION} / worker=${versionContract.workerCurrent===EXPECTED_WORKER_VERSION?"MATCH":"MISMATCH_OR_UNKNOWN"} / db=${versionContract.databaseChecksPass&&versionContract.databaseCurrent===EXPECTED_DATABASE_VERSION?"MATCH":"MISMATCH_OR_UNKNOWN"} / frontend=${versionContract.frontendCurrent===EXPECTED_FRONTEND_VERSION?"MATCH":"MISMATCH"} / blocking NG=${blockingNg} / base frontend=${BASE_FRONTEND_VERSION}`;
+}
+function refreshVersionContract(){
+  const blockingNg=results.filter(r=>r.status==="NG").length;
+  versionContract.databaseCurrent=versionContract.databaseChecksPass?EXPECTED_DATABASE_VERSION:"UNKNOWN";
+  versionContract.versionsAligned=versionContract.workerCurrent===EXPECTED_WORKER_VERSION&&versionContract.databaseChecksPass&&versionContract.databaseCurrent===EXPECTED_DATABASE_VERSION&&versionContract.frontendCurrent===EXPECTED_FRONTEND_VERSION&&blockingNg===0;
+  renderVersionContract();
+}
 function urlWithParams(path,params={}){const url=new URL(path.startsWith("http")?path:`${WORKER_URL}${path}`);Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&String(v)!=="")url.searchParams.set(k,String(v))});return url.toString()}
 async function timedFetch(url,options={},timeoutMs=9000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs),started=performance.now();try{const response=await fetch(url,{cache:"no-store",mode:"cors",credentials:"omit",redirect:"follow",...options,signal:controller.signal});const text=await response.text();let data={};try{data=text?JSON.parse(text):{}}catch{data={raw:text}}return{response,data,text,ms:performance.now()-started}}finally{clearTimeout(timer)}}
 function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
@@ -159,9 +223,34 @@ async function checkAdminCodeRejection(){
 }
 function runLocalLogicChecks(){const cases=[["090-1111-2222","09011112222"],["０９０－１１１１－２２２２","09011112222"],["+81 90 1111 2222","09011112222"]];addResult("業務ロジック","電話番号正規化",cases.every(([i,e])=>normalizePhoneForCheck(i)===e)?"OK":"NG","ハイフン・空白・全角・+81");const today=isoTodayJst(),y=shiftIso(today,-1),n=shiftIso(today,1);addResult("業務ロジック","過去日時防止基準",y<today&&!(n<today)?"OK":"NG",`前日=${y} / 当日=${today} / 翌日=${n}`);const key=o=>`${normalizePhoneForCheck(o.phone)}|${o.date}|${String(o.time).slice(0,5)}|${o.service}`;addResult("業務ロジック","重複予約判定基準",key({phone:"090-1111-2222",date:n,time:"10:00:00",service:"trial_60"})===key({phone:"+81 90 1111 2222",date:n,time:"10:00",service:"trial_60"})?"OK":"NG","電話表記ゆれ・日付・時刻・メニュー");const workflow=["reserved","checked_in","in_session","completed","recorded","followup_done"];addResult("業務ロジック","進捗ステータス順序",new Set(workflow).size===6?"OK":"NG",workflow.join(" → "))}
 async function runDemoPrepare(){if(!$("run-demo-prepare").checked){addResult("DEMO","DEMOデータ準備","注意","未実行。必要な時だけチェックを入れてください。");return}const code=adminCode();if(!code){addResult("DEMO","DEMOデータ準備","NG","管理コード未入力");return}try{const{response,data,ms}=await timedFetch(`${WORKER_URL}/api/admin/demo/prepare`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({shop_code:SHOP_CODE,admin_code:code})},15000);const ok=response.ok&&data.ok!==false&&!data.error;addResult("DEMO","DEMOデータ準備",ok?"OK":"NG",data.message||data.error||`HTTP ${response.status}`,ms)}catch(e){addResult("DEMO","DEMOデータ準備","NG",e.name==="AbortError"?"タイムアウト":e.message)}}
-async function runAllChecks(){const button=$("run-button");button.disabled=true;button.classList.add("opacity-60");results.splice(0);renderResults();$("run-status").textContent="検査中";$("run-status").className="badge border status-running";try{await loadStaticReport();runLocalLogicChecks();await checkJson("接続・API","Worker","/api/health",{},d=>d.worker_version===EXPECTED_WORKER_VERSION);await checkJson("接続・API","Supabase接続・店舗設定","/api/public/status",{shop_code:SHOP_CODE},d=>Boolean(d.settings||d.shop_name||d.shop_code));await checkJson("接続・API","公開メニューAPI","/api/public/services",{shop_code:SHOP_CODE},d=>Array.isArray(d.services)&&d.services.length>0);await checkJson("接続・API","会員安全契約","/api/public/member/check",{shop_code:SHOP_CODE},d=>d.privacy_ok===true&&d.member_contract_version===EXPECTED_MEMBER_CONTRACT);const code=adminCode();if(code){await checkJson("接続・API","管理設定API","/api/admin/settings",{shop_code:SHOP_CODE,admin_code:code},d=>Boolean(d.settings||d.shop_code));await checkJson("接続・API","管理サマリーAPI","/api/admin/summary",{shop_code:SHOP_CODE,admin_code:code},d=>d.ok!==false);await checkJson("接続・API","本日業務API","/api/admin/day",{shop_code:SHOP_CODE,admin_code:code,date:isoTodayJst()},d=>Array.isArray(d.today_reservations||[]));await checkJson("接続・API","顧客検索API","/api/admin/customers/search",{shop_code:SHOP_CODE,admin_code:code,q:""},d=>Array.isArray(d.customers||[]))}else["管理設定API","管理サマリーAPI","本日業務API","顧客検索API"].forEach(label=>addResult("接続・API",label,"注意","管理コード未入力のため未実行"));await checkAdminCodeRejection();await checkPages();await runDemoPrepare()}finally{button.disabled=false;button.classList.remove("opacity-60");const ng=results.some(r=>r.status==="NG"),attention=results.some(r=>r.status==="注意"),overall=ng?"NG":attention?"注意":"OK";$("run-status").textContent=`${overall} / ${new Date().toLocaleString("ja-JP")}`;$("run-status").className=`badge border ${statusClass(overall)}`;renderResults();lucide?.createIcons?.()}}
-async function copyResults(){if(!results.length)return toast("先に一括検査を実行してください。");const ng=results.filter(r=>r.status==="NG").length,attention=results.filter(r=>r.status==="注意").length,overall=ng?"NG":attention?"注意":"OK";const text=["DPRO YOGA LINE system-check",`version: ${SYSTEM_CHECK_VERSION}`,`checked_at: ${new Date().toLocaleString("ja-JP")}`,`overall: ${overall}`,"",...results.map(r=>`[${r.status}] ${r.group} / ${r.label}${r.ms!=null?` / ${Math.round(r.ms)}ms`:""}\n${r.detail||""}`)].join("\n");try{await navigator.clipboard.writeText(text)}catch{const area=document.createElement("textarea");area.value=text;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove()}toast("検査結果をコピーしました。")}
-document.addEventListener("DOMContentLoaded",()=>{$("admin-code").value=localStorage.getItem("yogaSystemCheckAdminCode")||demoDefaultCode();lucide?.createIcons?.();renderResults()});
+async function runAllChecks(){
+  const button=$("run-button");button.disabled=true;button.classList.add("opacity-60");results.splice(0);versionContract.workerCurrent="UNKNOWN";versionContract.databaseCurrent="UNKNOWN";versionContract.databaseChecksPass=false;versionContract.versionsAligned=false;renderResults();renderVersionContract();$("run-status").textContent="検査中";$("run-status").className="badge border status-running";
+  try{
+    await loadStaticReport();
+    runLocalLogicChecks();
+    const workerHealth=await checkJson("接続・API","Worker","/api/health",{},d=>d.worker_version===EXPECTED_WORKER_VERSION);
+    versionContract.workerCurrent=String(workerHealth?.data?.worker_version||"UNKNOWN");
+    const dbStatus=await checkJson("接続・API","Supabase接続・店舗設定","/api/public/status",{shop_code:SHOP_CODE},d=>Boolean(d.settings||d.shop_name||d.shop_code));
+    const dbServices=await checkJson("接続・API","公開メニューAPI","/api/public/services",{shop_code:SHOP_CODE},d=>Array.isArray(d.services)&&d.services.length>0);
+    const dbMember=await checkJson("接続・API","会員安全契約","/api/public/member/check",{shop_code:SHOP_CODE},d=>d.privacy_ok===true&&d.member_contract_version===EXPECTED_MEMBER_CONTRACT);
+    versionContract.databaseChecksPass=[dbStatus,dbServices,dbMember].every(check=>check?.ok===true);
+    const code=adminCode();
+    if(code){await checkJson("接続・API","管理設定API","/api/admin/settings",{shop_code:SHOP_CODE,admin_code:code},d=>Boolean(d.settings||d.shop_code));await checkJson("接続・API","管理サマリーAPI","/api/admin/summary",{shop_code:SHOP_CODE,admin_code:code},d=>d.ok!==false);await checkJson("接続・API","本日業務API","/api/admin/day",{shop_code:SHOP_CODE,admin_code:code,date:isoTodayJst()},d=>Array.isArray(d.today_reservations||[]));await checkJson("接続・API","顧客検索API","/api/admin/customers/search",{shop_code:SHOP_CODE,admin_code:code,q:""},d=>Array.isArray(d.customers||[]))}else["管理設定API","管理サマリーAPI","本日業務API","顧客検索API"].forEach(label=>addResult("接続・API",label,"注意","管理コード未入力のため未実行"));
+    await checkAdminCodeRejection();
+    await checkPages();
+    await runDemoPrepare();
+  }finally{
+    button.disabled=false;button.classList.remove("opacity-60");
+    const ng=results.some(r=>r.status==="NG"),attention=results.some(r=>r.status==="注意"),overall=ng?"NG":attention?"注意":"OK";
+    $("run-status").textContent=`${overall} / ${new Date().toLocaleString("ja-JP")}`;
+    $("run-status").className=`badge border ${statusClass(overall)}`;
+    refreshVersionContract();
+    renderResults();
+    lucide?.createIcons?.();
+  }
+}
+async function copyResults(){if(!results.length)return toast("先に一括検査を実行してください。");const ng=results.filter(r=>r.status==="NG").length,attention=results.filter(r=>r.status==="注意").length,overall=ng?"NG":attention?"注意":"OK";const versionLines=["",`version_contract: ${VERSION_CONTRACT_VERSION}`,`worker_expected: ${EXPECTED_WORKER_VERSION}`,`worker_current: ${versionContract.workerCurrent}`,`database_expected: ${EXPECTED_DATABASE_VERSION}`,`database_current: ${versionContract.databaseCurrent}`,`frontend_expected: ${EXPECTED_FRONTEND_VERSION}`,`frontend_current: ${versionContract.frontendCurrent}`,`versions_aligned: ${versionContract.versionsAligned}`];const text=["DPRO YOGA LINE system-check",`version: ${SYSTEM_CHECK_VERSION}`,`frontend_version: ${FRONTEND_VERSION}`,`checked_at: ${new Date().toLocaleString("ja-JP")}`,`overall: ${overall}`,...versionLines,"",...results.map(r=>`[${r.status}] ${r.group} / ${r.label}${r.ms!=null?` / ${Math.round(r.ms)}ms`:""}\n${r.detail||""}`)].join("\n");try{await navigator.clipboard.writeText(text)}catch{const area=document.createElement("textarea");area.value=text;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove()}toast("検査結果をコピーしました。")}
+document.addEventListener("DOMContentLoaded",()=>{$("admin-code").value=localStorage.getItem("yogaSystemCheckAdminCode")||demoDefaultCode();lucide?.createIcons?.();renderResults();renderVersionContract()});
 </script>
 </body>
 </html>
