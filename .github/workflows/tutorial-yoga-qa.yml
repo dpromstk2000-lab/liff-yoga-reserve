@@ -31,7 +31,7 @@ jobs:
         env:
           BASE_URL: https://dpromstk2000-lab.github.io/liff-yoga-reserve/
         run: |
-          cat > /tmp/yoga-live-qa.mjs <<'JS'
+          cat > yoga-live-qa.mjs <<'JS'
           import fs from 'node:fs';
           import { chromium } from 'playwright';
 
@@ -134,7 +134,7 @@ jobs:
           fs.writeFileSync('tutorial-yoga-live-qa.json',JSON.stringify(report,null,2)); await browser.close();
           console.log(JSON.stringify({mode:report.mode,commit:report.commit,baseline:'PASS',tutorial:hasTutorial?'PASS':'N/A',guide:hasGuide?'PASS':'N/A',business_mutation_requests:report.forbidden_mutation_requests.length}));
           JS
-          node /tmp/yoga-live-qa.mjs
+          node yoga-live-qa.mjs
       - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
