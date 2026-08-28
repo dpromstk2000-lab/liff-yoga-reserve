@@ -1,0 +1,144 @@
+name: YOGA Tutorial R3-R4 Live QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tutorial-yoga-qa.yml'
+      - 'dpro-tutorial-yoga-first10.json'
+      - 'tutorial.html'
+      - 'guide-center.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Run LIVE responsive and interaction QA
+        env:
+          BASE_URL: https://dpromstk2000-lab.github.io/liff-yoga-reserve/
+        run: |
+          cat > /tmp/yoga-live-qa.mjs <<'JS'
+          import fs from 'node:fs';
+          import { chromium } from 'playwright';
+
+          const base = process.env.BASE_URL;
+          const widths = [1440, 1024, 390, 320];
+          const hasTutorial = fs.existsSync('tutorial.html');
+          const hasGuide = fs.existsSync('guide-center.html');
+          const contract = fs.existsSync('dpro-tutorial-yoga-first10.json') ? JSON.parse(fs.readFileSync('dpro-tutorial-yoga-first10.json','utf8')) : null;
+          const report = {
+            checked_at: new Date().toISOString(),
+            base,
+            commit: process.env.GITHUB_SHA,
+            mode: hasGuide ? 'R4' : hasTutorial ? 'R3' : 'BASELINE',
+            baseline: {}, tutorial: {}, guide: {}, forbidden_mutation_requests: []
+          };
+          const forbidden = [
+            '/api/reservations/create','/api/reservations/change','/api/reservations/cancel',
+            '/api/admin/demo/prepare','/api/admin/settings/update','/api/admin/services/save',
+            '/api/admin/followups/update-status','/api/admin/reservations/manual-create'
+          ];
+          async function waitLive(path, marker){
+            for(let i=0;i<60;i++){
+              try{
+                const r=await fetch(base+path,{cache:'no-store'}); const t=await r.text();
+                if(r.ok && (!marker || t.includes(marker))) return true;
+              }catch{}
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            throw new Error(`LIVE publish timeout: ${path} / ${marker||''}`);
+          }
+          if(hasTutorial) await waitLive('tutorial.html','DPRO-TUTORIAL-YOGA-V1.1-R3-20260828');
+          if(hasGuide) await waitLive('guide-center.html','DPRO-TUTORIAL-YOGA-GUIDE-CENTER-R4-20260828');
+
+          const browser = await chromium.launch({headless:true});
+          const baselineRoutes = [
+            ['index','index.html?embed_demo=1',['#embed-demo-banner','#booking-form']],
+            ['member','member.html?line_user_id=tutorial_demo_user&line_display_name=Tutorial',['main > header','#auth-section']],
+            ['staff','owner-ipad.html?demo=1',['#next-action-section','#workflow-summary']],
+            ['owner','owner.html?demo=1',['#today-focus-guide','#task-list']]
+          ];
+          async function pageCheck(route, width, selectors, label){
+            const ctx=await browser.newContext({viewport:{width,height:900},hasTouch:width<=390});
+            const page=await ctx.newPage(); const errors=[]; const mutations=[];
+            page.on('console',m=>{ if(m.type()==='error') errors.push({type:'console',text:m.text(),url:m.location().url||''}); });
+            page.on('pageerror',e=>errors.push({type:'pageerror',text:String(e),url:page.url()}));
+            page.on('request',req=>{const u=req.url(),m=req.method(); if((forbidden.some(p=>u.includes(p)) || ((m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS')&&u.includes('workers.dev')))) mutations.push({method:m,url:u});});
+            const url=base+route; const resp=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}); await page.waitForTimeout(1800);
+            const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth));
+            const found={}; for(const s of selectors) found[s]=await page.locator(s).count();
+            const result={url,status:resp?.status()||0,width,overflow,selectors:found,errors,mutations};
+            await ctx.close();
+            if(!resp || !resp.ok()) throw new Error(`${label} HTTP ${result.status} ${width}`);
+            if(overflow!==0) throw new Error(`${label} overflow ${overflow} at ${width}`);
+            if(!selectors.some(s=>found[s]>0)) throw new Error(`${label} target selectors missing at ${width}`);
+            if(mutations.length) throw new Error(`${label} business mutation request detected`);
+            return result;
+          }
+          for(const [label,route,selectors] of baselineRoutes){ report.baseline[label]={}; for(const w of widths) report.baseline[label][w]=await pageCheck(route,w,selectors,label); }
+
+          if(hasTutorial){
+            if(!contract || contract.count!==10 || contract.steps?.length!==10) throw new Error('First10 contract must be exactly 10');
+            for(const w of widths){
+              const ctx=await browser.newContext({viewport:{width:w,height:900},hasTouch:w<=390}); const page=await ctx.newPage();
+              const tutorialErrors=[],preexistingErrors=[],mutations=[];
+              page.on('console',m=>{if(m.type()!=='error')return; const u=m.location().url||''; (u.includes('/tutorial.html')?tutorialErrors:preexistingErrors).push({type:'console',text:m.text(),url:u});});
+              page.on('pageerror',e=>{const text=String(e); (text.includes('tutorial.html')?tutorialErrors:preexistingErrors).push({type:'pageerror',text,url:page.url()});});
+              page.on('request',req=>{const u=req.url(),m=req.method(); if((forbidden.some(p=>u.includes(p)) || ((m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS')&&u.includes('workers.dev')))) mutations.push({method:m,url:u});});
+              const resp=await page.goto(base+'tutorial.html?live_qa=1',{waitUntil:'domcontentloaded',timeout:30000});
+              await page.waitForFunction(()=>window.DPROTutorialQA?.getContract()?.count===10,null,{timeout:15000}); await page.click('#tutorial-start'); await page.waitForTimeout(700);
+              const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)); const card=await page.locator('#tutorial-card').boundingBox(); const highlight=await page.locator('#target-highlight').evaluate(e=>e.classList.contains('show'));
+              report.tutorial[w]={status:resp?.status()||0,overflow,card,highlight,tutorialErrors,preexistingErrors,mutations};
+              if(overflow!==0) throw new Error(`tutorial overflow ${overflow} at ${w}`); if(!card||card.x<0||card.x+card.width>w+1) throw new Error(`tutorial card outside viewport ${w}`); if(!highlight) throw new Error(`tutorial highlight missing ${w}`); if(tutorialErrors.length) throw new Error(`tutorial-attributable errors at ${w}`); if(mutations.length) throw new Error(`tutorial mutation request at ${w}`);
+              await ctx.close();
+            }
+            const ctx=await browser.newContext({viewport:{width:1024,height:800}}); const page=await ctx.newPage(); const mutations=[];
+            page.on('request',req=>{const u=req.url(),m=req.method(); if((forbidden.some(p=>u.includes(p)) || ((m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS')&&u.includes('workers.dev')))) mutations.push({method:m,url:u});});
+            await page.goto(base+'tutorial.html?live_qa=interaction',{waitUntil:'domcontentloaded'}); await page.waitForFunction(()=>window.DPROTutorialQA); await page.click('#tutorial-start'); await page.waitForTimeout(600);
+            const h=await page.locator('#drag-handle').boundingBox(), before=await page.locator('#tutorial-card').boundingBox(); await page.mouse.move(h.x+20,h.y+20); await page.mouse.down(); await page.mouse.move(h.x+150,h.y+90,{steps:5}); await page.mouse.up(); const after=await page.locator('#tutorial-card').boundingBox(); const mouseDrag=Math.abs(after.x-before.x)>20||Math.abs(after.y-before.y)>20;
+            const hb=await page.locator('#drag-handle').boundingBox(), beforeTouch=await page.locator('#tutorial-card').boundingBox(), handle=page.locator('#drag-handle');
+            await handle.dispatchEvent('pointerdown',{pointerId:31,pointerType:'touch',isPrimary:true,clientX:hb.x+12,clientY:hb.y+12,button:0}); await handle.dispatchEvent('pointermove',{pointerId:31,pointerType:'touch',isPrimary:true,clientX:hb.x+70,clientY:hb.y+55,button:0}); await handle.dispatchEvent('pointerup',{pointerId:31,pointerType:'touch',isPrimary:true,clientX:hb.x+70,clientY:hb.y+55,button:0}); const afterTouch=await page.locator('#tutorial-card').boundingBox(); const touchDrag=Math.abs(afterTouch.x-beforeTouch.x)>10||Math.abs(afterTouch.y-beforeTouch.y)>10;
+            await page.evaluate(()=>DPROTutorialQA.goStep(5)); await page.waitForTimeout(500); await page.reload({waitUntil:'domcontentloaded'}); await page.waitForFunction(()=>window.DPROTutorialQA); await page.click('#tutorial-resume'); await page.waitForTimeout(500); const resumeState=await page.evaluate(()=>DPROTutorialQA.getState()); const resumeRoute=await page.locator('#product-frame').getAttribute('data-route');
+            await page.keyboard.press('Escape'); await page.locator('#tutorial-launcher').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(100); await page.keyboard.press('Escape'); const recovered=await page.evaluate(()=>document.activeElement?.id==='tutorial-launcher');
+            await page.click('#tutorial-replay-top'); for(let i=0;i<10;i++){await page.locator('#tutorial-next').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(420);} const done=await page.evaluate(()=>DPROTutorialQA.getState().completed===true); await page.click('#tutorial-replay'); const replayed=await page.evaluate(()=>{const s=DPROTutorialQA.getState();return s.index===0&&!s.completed});
+            await page.click('#tutorial-skip'); const skipped=await page.evaluate(()=>{const s=DPROTutorialQA.getState();return s.index===1&&s.skipped.includes(1)});
+            const iframePointer=await page.evaluate(()=>getComputedStyle(document.querySelector('#product-frame')).pointerEvents);
+            report.tutorial.interactions={mouseDrag,touchDrag,crossPageResume:resumeState.index===5&&resumeRoute.startsWith('member.html'),focusRecovery:recovered,keyboardCompletion:done,replay:replayed,skip:skipped,iframePointer,mutations};
+            if(!mouseDrag||!touchDrag||resumeState.index!==5||!resumeRoute.startsWith('member.html')||!recovered||!done||!replayed||!skipped||iframePointer!=='none'||mutations.length) throw new Error('R3 interaction QA failed');
+            await ctx.close();
+          }
+
+          if(hasGuide){
+            for(const w of widths){
+              const ctx=await browser.newContext({viewport:{width:w,height:900}}); const page=await ctx.newPage(); const errors=[],mutations=[];
+              page.on('console',m=>{if(m.type()==='error')errors.push({text:m.text(),url:m.location().url||''})}); page.on('pageerror',e=>errors.push({text:String(e),url:page.url()})); page.on('request',req=>{const u=req.url(),m=req.method(); if(forbidden.some(p=>u.includes(p))||((m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS')&&u.includes('workers.dev')))mutations.push({method:m,url:u});});
+              const resp=await page.goto(base+'guide-center.html?live_qa=1',{waitUntil:'domcontentloaded'}); await page.waitForFunction(()=>document.querySelectorAll('.step-card').length===10,null,{timeout:15000}); const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)); const cards=await page.locator('.step-card').count(); const startHref=await page.locator('#start-tutorial').getAttribute('href'); await page.locator('#start-tutorial').focus(); const focusOutline=await page.evaluate(()=>getComputedStyle(document.querySelector('#start-tutorial')).outlineStyle);
+              report.guide[w]={status:resp?.status()||0,overflow,cards,startHref,focusOutline,errors,mutations}; if(overflow!==0||cards!==10||!startHref?.includes('tutorial.html')||focusOutline==='none'||errors.length||mutations.length) throw new Error(`R4 guide QA failed at ${w}`); await ctx.close();
+            }
+          }
+          report.forbidden_mutation_requests=[...Object.values(report.baseline).flatMap(v=>Object.values(v).flatMap(x=>x.mutations||[])),...(report.tutorial.interactions?.mutations||[])];
+          fs.writeFileSync('tutorial-yoga-live-qa.json',JSON.stringify(report,null,2)); await browser.close();
+          console.log(JSON.stringify({mode:report.mode,commit:report.commit,baseline:'PASS',tutorial:hasTutorial?'PASS':'N/A',guide:hasGuide?'PASS':'N/A',business_mutation_requests:report.forbidden_mutation_requests.length}));
+          JS
+          node /tmp/yoga-live-qa.mjs
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yoga-tutorial-live-qa-${{ github.sha }}
+          path: tutorial-yoga-live-qa.json
+          if-no-files-found: warn
