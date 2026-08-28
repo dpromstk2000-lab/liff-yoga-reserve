@@ -1,0 +1,145 @@
+name: YOGA Tutorial R5 Live Screenshot Capture
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tutorial-yoga-r5-capture.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Capture current LIVE tutorial screenshots
+        env:
+          BASE_URL: https://dpromstk2000-lab.github.io/liff-yoga-reserve/
+        run: |
+          cat > yoga-r5-capture.mjs <<'JS'
+          import fs from 'node:fs';
+          import { chromium } from 'playwright';
+
+          const base = process.env.BASE_URL;
+          const out = 'r5-live-screenshots';
+          fs.mkdirSync(out, {recursive:true});
+          const browser = await chromium.launch({headless:true});
+          const forbidden = [
+            '/api/reservations/create','/api/reservations/change','/api/reservations/cancel',
+            '/api/admin/demo/prepare','/api/admin/settings/update','/api/admin/services/save',
+            '/api/admin/followups/update-status','/api/admin/reservations/manual-create'
+          ];
+          const evidence = {
+            checked_at: new Date().toISOString(),
+            commit: process.env.GITHUB_SHA,
+            base,
+            screenshots: [],
+            forbidden_mutation_requests: []
+          };
+
+          async function waitLive(path, marker='') {
+            for (let i=0;i<60;i++) {
+              try {
+                const r = await fetch(base+path, {cache:'no-store'});
+                const t = await r.text();
+                if (r.ok && (!marker || t.includes(marker))) return;
+              } catch {}
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            throw new Error('LIVE publish timeout: '+path);
+          }
+
+          await waitLive('tutorial.html','DPRO-TUTORIAL-YOGA-V1.1-R3-20260828');
+          await waitLive('guide-center.html','DPRO-TUTORIAL-YOGA-GUIDE-CENTER-R4-20260828');
+
+          async function newPage(width=1440,height=1000) {
+            const ctx = await browser.newContext({viewport:{width,height}});
+            const page = await ctx.newPage();
+            const mutations = [];
+            page.on('request', req => {
+              const u=req.url(), m=req.method();
+              if (forbidden.some(p=>u.includes(p)) ||
+                  ((m!=='GET'&&m!=='HEAD'&&m!=='OPTIONS')&&u.includes('workers.dev'))) {
+                mutations.push({method:m,url:u});
+                evidence.forbidden_mutation_requests.push({method:m,url:u});
+              }
+            });
+            return {ctx,page,mutations};
+          }
+
+          async function snapTutorial(stepIndex, file, label, width=1440, height=1000) {
+            const {ctx,page,mutations}=await newPage(width,height);
+            await page.goto(base+'tutorial.html?r5_capture=1',{waitUntil:'domcontentloaded',timeout:30000});
+            await page.waitForFunction(()=>window.DPROTutorialQA?.getContract()?.count===10,null,{timeout:15000});
+            await page.click('#tutorial-start');
+            await page.evaluate(i=>DPROTutorialQA.goStep(i), stepIndex);
+            await page.waitForFunction(()=>document.querySelector('#target-highlight')?.classList.contains('show'),null,{timeout:15000});
+            await page.waitForTimeout(500);
+            await page.screenshot({path:`${out}/${file}`,fullPage:false});
+            const state=await page.evaluate(()=>DPROTutorialQA.getState());
+            evidence.screenshots.push({file,label,url:page.url(),width,height,step:state.index+1,mutations});
+            await ctx.close();
+          }
+
+          async function snapRoute(path, file, label, width=1440, height=1000) {
+            const {ctx,page,mutations}=await newPage(width,height);
+            const resp=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:30000});
+            await page.waitForTimeout(1800);
+            await page.screenshot({path:`${out}/${file}`,fullPage:false});
+            const overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth));
+            evidence.screenshots.push({file,label,url:page.url(),width,height,status:resp?.status()||0,overflow,mutations});
+            await ctx.close();
+          }
+
+          // Tutorial overlays across the canonical customer/member/staff/owner flow.
+          await snapTutorial(0,'01_tutorial_step01_customer_1440.png','First10 Step 1 / Customer');
+          await snapTutorial(5,'02_tutorial_step06_member_1440.png','First10 Step 6 / Member');
+          await snapTutorial(7,'03_tutorial_step08_staff_1440.png','First10 Step 8 / Staff');
+          await snapTutorial(9,'04_tutorial_step10_owner_1440.png','First10 Step 10 / Owner');
+
+          // Guide Center and mobile references.
+          await snapRoute('guide-center.html?r5_capture=1','05_guide_center_1440.png','Guide Center / Desktop',1440,1000);
+          await snapRoute('guide-center.html?r5_capture=1','06_guide_center_390.png','Guide Center / Mobile',390,844);
+          await snapTutorial(0,'07_tutorial_step01_customer_390.png','First10 Step 1 / Mobile',390,844);
+
+          // Current LIVE product references; safe demo/read-only routes only.
+          await snapRoute('index.html?embed_demo=1','08_product_customer_1440.png','Product / Customer',1440,1000);
+          await snapRoute('member.html?line_user_id=tutorial_demo_user&line_display_name=Tutorial','09_product_member_1440.png','Product / Member',1440,1000);
+          await snapRoute('owner-ipad.html?demo=1','10_product_staff_1440.png','Product / Staff',1440,1000);
+          await snapRoute('owner.html?demo=1','11_product_owner_1440.png','Product / Owner',1440,1000);
+
+          if (evidence.forbidden_mutation_requests.length) {
+            throw new Error('Business mutation request detected during screenshot capture');
+          }
+          fs.writeFileSync(`${out}/CAPTURE_EVIDENCE.json`, JSON.stringify(evidence,null,2));
+          await browser.close();
+          console.log(JSON.stringify({
+            result:'PASS',
+            screenshots:evidence.screenshots.length,
+            business_mutation_requests:evidence.forbidden_mutation_requests.length,
+            commit:evidence.commit
+          }));
+          JS
+          node yoga-r5-capture.mjs
+
+      - name: Upload LIVE screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: yoga-r5-live-screenshots-${{ github.sha }}
+          path: r5-live-screenshots/
+          if-no-files-found: error
