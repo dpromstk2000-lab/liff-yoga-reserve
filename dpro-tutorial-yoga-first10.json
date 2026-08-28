@@ -1,0 +1,153 @@
+{
+  "contract": "DPRO TUTORIAL YOGA FIRST10 CANDIDATE CONTRACT",
+  "standard": "V1.1",
+  "count": 10,
+  "version": "DPRO-TUTORIAL-YOGA-V1.1-R3-20260828",
+  "business_mutation": 0,
+  "progress_storage": {
+    "type": "localStorage",
+    "key": "dpro_tutorial_yoga_v1_1_progress",
+    "business_data": false
+  },
+  "controls": [
+    "Next",
+    "Back",
+    "Close",
+    "Esc",
+    "Skip",
+    "Resume",
+    "Replay"
+  ],
+  "drag": {
+    "enabled": true,
+    "handle_required": true,
+    "pointer_desktop": true,
+    "pointer_touch": true,
+    "viewport_clamp": true,
+    "no_drag_selectors": [
+      "button",
+      "a",
+      "input",
+      "select",
+      "textarea",
+      "label",
+      "[role=button]",
+      "[contenteditable=true]"
+    ]
+  },
+  "focus": {
+    "keyboard_only_completion": true,
+    "visible_focus": true,
+    "recover_focus": true,
+    "restore_previous_focus": true
+  },
+  "highlight": {
+    "independent_from_card": true,
+    "must_not_trigger_target": true
+  },
+  "responsive": {
+    "widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "overflow_required": 0
+  },
+  "cross_page_resume": true,
+  "steps": [
+    {
+      "step": 1,
+      "route": "index.html?embed_demo=1",
+      "target": "#embed-demo-banner",
+      "fallback": "#booking-form",
+      "title": "安全な体験予約デモ",
+      "purpose": "embed_demo=1では実予約を送信しないことを最初に説明する。",
+      "interaction": "read_only"
+    },
+    {
+      "step": 2,
+      "route": "index.html?embed_demo=1",
+      "target": "#survey-section",
+      "fallback": "#booking-form",
+      "title": "事前カウンセリング",
+      "purpose": "基本情報・経験・目的・理想ペースを確認。実在情報は入力しない。",
+      "interaction": "read_only"
+    },
+    {
+      "step": 3,
+      "route": "index.html?embed_demo=1",
+      "target": "#service-list",
+      "fallback": "input#service_code",
+      "title": "レッスンメニュー",
+      "purpose": "体験・通常・回数券などの選択場所を理解する。",
+      "interaction": "highlight_only"
+    },
+    {
+      "step": 4,
+      "route": "index.html?embed_demo=1",
+      "target": "#date-grid",
+      "fallback": "#booking_date",
+      "title": "日付を選ぶ",
+      "purpose": "営業日・満枠を考慮した日付選択を理解する。",
+      "interaction": "highlight_only"
+    },
+    {
+      "step": 5,
+      "route": "index.html?embed_demo=1",
+      "target": "#booking_time",
+      "fallback": "#submit-btn",
+      "title": "時間と確認へ進む",
+      "purpose": "時間選択と予約確認ボタンの位置を理解する。TutorialのNextは製品ボタンを押さない。",
+      "interaction": "highlight_only",
+      "next_route": "member.html"
+    },
+    {
+      "step": 6,
+      "route": "member.html",
+      "target": "main > header",
+      "fallback": "#auth-section",
+      "title": "会員ページの入口",
+      "purpose": "LINE本人確認優先の会員画面で、予約・履歴・次回案内を見る入口を説明する。",
+      "interaction": "read_only"
+    },
+    {
+      "step": 7,
+      "route": "member.html",
+      "target": "#auth-section",
+      "fallback": "#not-found-section, #member-section",
+      "title": "会員確認と再予約",
+      "purpose": "デモ電話検索は任意。実在番号を要求せず、現在予約・履歴・再予約への導線を説明する。",
+      "interaction": "read_only",
+      "next_route": "owner-ipad.html?demo=1"
+    },
+    {
+      "step": 8,
+      "route": "owner-ipad.html?demo=1",
+      "target": "#next-action-section",
+      "fallback": "#screen-today",
+      "title": "スタッフの次アクション",
+      "purpose": "当日の現場で次に行う1件を確認する場所を説明する。業務更新ボタンは押さない。",
+      "interaction": "read_only"
+    },
+    {
+      "step": 9,
+      "route": "owner-ipad.html?demo=1",
+      "target": "#workflow-summary",
+      "fallback": "#today-list",
+      "title": "本日の進捗",
+      "purpose": "受付からレッスン後までの進捗表示を理解する。Tutorialは進捗を変更しない。",
+      "interaction": "read_only",
+      "next_route": "owner.html?demo=1"
+    },
+    {
+      "step": 10,
+      "route": "owner.html?demo=1",
+      "target": "#today-focus-guide",
+      "fallback": "#task-list",
+      "title": "オーナーの今日やること",
+      "purpose": "今日やること→対象顧客→文面/詳細/対応済みという管理の見方を説明してFirst10を完了する。",
+      "interaction": "read_only"
+    }
+  ]
+}

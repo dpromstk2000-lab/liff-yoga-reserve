@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>DPRO YOGA LINE｜First10 Tutorial</title>
+<style>
+:root{--bg:#edf4f0;--ink:#26332e;--muted:#6b7772;--brand:#2f715e;--deep:#1f5143;--soft:#eff8f4;--line:#cfe0d8;--warn:#fff7e5;--danger:#9b3041}
+*{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:hidden}body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f8fbf9,var(--bg))}
+button,a{font:inherit}button:focus-visible,a:focus-visible{outline:3px solid #ffb52b;outline-offset:3px}
+.app{min-height:100vh;display:grid;grid-template-rows:auto 1fr}.topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;background:#173f35;color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
+.brand{min-width:0}.brand b{display:block;font-size:13px}.brand span{display:block;margin-top:2px;font-size:10px;opacity:.78}.top-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.top-actions button,.top-actions a{min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.28);padding:7px 11px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:11px;font-weight:800;cursor:pointer}.top-actions .primary{background:#fff;color:#173f35}
+.stage{position:relative;min-height:0;overflow:hidden}.product-frame{display:block;width:100%;height:calc(100vh - 60px);min-height:540px;border:0;background:#fff;pointer-events:none}
+.readonly-shield{position:absolute;inset:0;z-index:10;background:transparent;cursor:default}.readonly-note{position:absolute;z-index:12;left:12px;bottom:12px;max-width:min(560px,calc(100vw - 24px));padding:8px 11px;border:1px solid #efd49b;border-radius:12px;background:rgba(255,249,232,.96);font-size:10px;font-weight:800;color:#715016;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.target-highlight{position:fixed;z-index:30;display:none;border:4px solid #ffb52b;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,32,27,.22),0 0 0 5px rgba(255,181,43,.2);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}.target-highlight.show{display:block}
+.tutorial-card{position:fixed;z-index:50;left:18px;top:84px;width:min(410px,calc(100vw - 24px));max-height:min(78vh,640px);display:none;flex-direction:column;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.98);box-shadow:0 24px 70px rgba(25,48,40,.28);overflow:hidden}.tutorial-card.open{display:flex}.drag-handle{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,var(--deep),var(--brand));color:#fff;cursor:grab;touch-action:none;user-select:none}.drag-handle:active{cursor:grabbing}.grip{font-size:19px;letter-spacing:-2px}.handle-copy{min-width:0}.handle-copy b{display:block;font-size:12px}.handle-copy span{display:block;font-size:9px;opacity:.8}.step-counter{margin-left:auto;font-size:11px;font-weight:900;white-space:nowrap}
+.card-body{padding:17px;overflow:auto}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.13em;color:var(--brand)}.card-body h1{margin:6px 0 0;font-size:22px;line-height:1.35}.card-body p{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.75}.route-pill{margin-top:12px;display:block;max-width:100%;overflow-wrap:anywhere;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:10px;font-weight:800;color:var(--deep)}
+.status-line{margin-top:12px;padding:9px 10px;border-radius:12px;background:#f7f8f7;color:#52605a;font-size:10px;line-height:1.5}.card-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px;border-top:1px solid #e7eeea;background:#fbfdfc}.card-controls button{min-width:0;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:11px;font-weight:900;cursor:pointer}.card-controls .next{background:var(--brand);color:#fff;border-color:var(--brand)}.card-controls .close{color:var(--danger)}.card-controls button:disabled{opacity:.38;cursor:not-allowed}
+.launcher{position:fixed;z-index:60;right:14px;bottom:14px;min-height:48px;border:0;border-radius:999px;padding:10px 16px;background:#173f35;color:#fff;font-size:12px;font-weight:900;box-shadow:0 15px 36px rgba(23,63,53,.28);cursor:pointer}.completion{display:none;margin-top:14px;padding:13px;border:1px solid #b7dfcb;border-radius:14px;background:#effbf5;color:#235b47;font-size:12px;font-weight:800}.completion.show{display:block}
+@media(max-width:640px){.topbar{align-items:flex-start}.brand span{display:none}.top-actions{gap:5px}.top-actions button,.top-actions a{min-height:34px;padding:6px 9px;font-size:10px}.product-frame{height:calc(100vh - 56px);min-height:500px}.tutorial-card{left:8px;top:68px;width:calc(100vw - 16px);max-height:74vh;border-radius:18px}.card-body{padding:14px}.card-body h1{font-size:19px}.card-controls{grid-template-columns:repeat(3,minmax(0,1fr));padding:9px}.readonly-note{bottom:68px}.launcher{right:9px;bottom:9px}}
+@media(max-width:350px){.topbar{padding:8px}.brand b{font-size:11px}.top-actions .hide-320{display:none}.tutorial-card{top:58px}.card-controls button{font-size:10px;padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>DPRO YOGA LINE / First10</b><span>STANDARD V1.1・読み取り専用Tutorial</span></div>
+    <div class="top-actions">
+      <button id="tutorial-start" class="primary" type="button">最初から</button>
+      <button id="tutorial-resume" type="button">Resume</button>
+      <button id="tutorial-replay-top" class="hide-320" type="button">Replay</button>
+      <a class="hide-320" href="guide-center.html">Guide Center</a>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <iframe id="product-frame" class="product-frame" title="DPRO YOGA LINE 製品画面" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    <div class="readonly-shield" aria-hidden="true"></div>
+    <div class="readonly-note">Tutorial中は製品画面を読み取り専用に固定しています。予約・進捗・設定・保存操作は実行しません。</div>
+  </main>
+</div>
+<div id="target-highlight" class="target-highlight" aria-hidden="true"></div>
+<section id="tutorial-card" class="tutorial-card" role="dialog" aria-modal="false" aria-labelledby="tutorial-title" aria-describedby="tutorial-purpose">
+  <div id="drag-handle" class="drag-handle" role="button" tabindex="0" aria-label="Tutorialカードを移動">
+    <span class="grip" aria-hidden="true">⠿</span><span class="handle-copy"><b>移動ハンドル</b><span>マウス・タッチ対応</span></span><span id="step-counter" class="step-counter">1 / 10</span>
+  </div>
+  <div class="card-body">
+    <div class="eyebrow">FIRST10 / BUSINESS MUTATION 0</div>
+    <h1 id="tutorial-title">読み込み中</h1>
+    <p id="tutorial-purpose">Tutorialを準備しています。</p>
+    <span id="route-pill" class="route-pill"></span>
+    <div id="status-line" class="status-line" aria-live="polite"></div>
+    <div id="completion" class="completion">First10 完了。Replayでいつでも最初から確認できます。</div>
+  </div>
+  <div class="card-controls">
+    <button id="tutorial-back" type="button">Back</button>
+    <button id="tutorial-skip" type="button">Skip</button>
+    <button id="tutorial-replay" type="button">Replay</button>
+    <button id="tutorial-close" class="close" type="button">Close</button>
+    <button id="tutorial-next" class="next" type="button">Next</button>
+  </div>
+</section>
+<button id="tutorial-launcher" class="launcher" type="button" aria-controls="tutorial-card">Tutorial</button>
+<script>
+(()=>{'use strict';
+const VERSION='DPRO-TUTORIAL-YOGA-V1.1-R3-20260828';
+const CONTRACT_URL='dpro-tutorial-yoga-first10.json';
+const STORAGE_KEY='dpro_tutorial_yoga_v1_1_progress';
+const $=id=>document.getElementById(id);
+const el={frame:$('product-frame'),card:$('tutorial-card'),handle:$('drag-handle'),highlight:$('target-highlight'),counter:$('step-counter'),title:$('tutorial-title'),purpose:$('tutorial-purpose'),route:$('route-pill'),status:$('status-line'),completion:$('completion'),back:$('tutorial-back'),skip:$('tutorial-skip'),replay:$('tutorial-replay'),close:$('tutorial-close'),next:$('tutorial-next'),launcher:$('tutorial-launcher'),start:$('tutorial-start'),resume:$('tutorial-resume'),replayTop:$('tutorial-replay-top')};
+let contract=null,state={index:0,completed:false,skipped:[],card:{x:18,y:84}},previousFocus=null,drag=null,loadToken=0;
+function safeState(raw){const s=raw&&typeof raw==='object'?raw:{};return{index:Math.max(0,Math.min(9,Number(s.index)||0)),completed:!!s.completed,skipped:Array.isArray(s.skipped)?s.skipped.filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[],card:{x:Number(s.card?.x)||18,y:Number(s.card?.y)||84}}}
+function loadState(){try{state=safeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{state=safeState(null)}}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,version:VERSION,updatedAt:new Date().toISOString()}))}
+function step(){return contract.steps[state.index]}
+function isOpen(){return el.card.classList.contains('open')}
+function openCard(focus=true){if(!isOpen())previousFocus=document.activeElement;el.card.classList.add('open');el.launcher.hidden=true;clampCard();if(focus)setTimeout(()=>el.next.focus(),0)}
+function closeCard(){el.card.classList.remove('open');el.highlight.classList.remove('show');el.launcher.hidden=false;const target=previousFocus&&document.contains(previousFocus)?previousFocus:el.launcher;setTimeout(()=>target.focus(),0)}
+function resetState(){state={index:0,completed:false,skipped:[],card:{x:18,y:84}};saveState()}
+function runtimeRoute(s){if(s.route==='member.html')return 'member.html?line_user_id=tutorial_demo_user&line_display_name=Tutorial';return s.route}
+function selectors(s){return [s.target,...String(s.fallback||'').split(',').map(v=>v.trim()).filter(Boolean)]}
+function forceVisible(doc,node,s){if(!node)return;const cs=doc.defaultView.getComputedStyle(node);if((cs.display==='none'||cs.visibility==='hidden'||node.getBoundingClientRect().width===0||node.getBoundingClientRect().height===0)&&s.route==='member.html'){
+  const hiddenAncestor=node.closest('.hidden');if(hiddenAncestor){hiddenAncestor.dataset.dproTutorialForced='1';hiddenAncestor.classList.remove('hidden');hiddenAncestor.style.display='block'}
+  node.style.display=node.tagName==='SECTION'?'block':'';
+}}
+function findTarget(){try{const doc=el.frame.contentDocument;if(!doc)return null;const s=step();for(const sel of selectors(s)){let node=null;try{node=doc.querySelector(sel)}catch{}if(node){forceVisible(doc,node,s);const r=node.getBoundingClientRect();if(r.width>0&&r.height>0)return node}}}catch{}return null}
+function positionHighlight(){const node=findTarget();if(!node){el.highlight.classList.remove('show');el.status.textContent='対象を確認中です。画面読み込み後に自動でハイライトします。';return false}try{node.scrollIntoView({block:'center',inline:'nearest'});setTimeout(()=>{const fr=el.frame.getBoundingClientRect(),r=node.getBoundingClientRect(),pad=6;const left=Math.max(2,fr.left+r.left-pad),top=Math.max(2,fr.top+r.top-pad),width=Math.min(innerWidth-left-2,r.width+pad*2),height=Math.min(innerHeight-top-2,r.height+pad*2);Object.assign(el.highlight.style,{left:left+'px',top:top+'px',width:Math.max(8,width)+'px',height:Math.max(8,height)+'px'});el.highlight.classList.add('show');el.status.textContent='対象をハイライト中。製品画面へのクリックは遮断されています。'},80);return true}catch{return false}}
+function render(){if(!contract)return;const s=step();el.counter.textContent=`${s.step} / ${contract.count}`;el.title.textContent=s.title;el.purpose.textContent=s.purpose;el.route.textContent=`表示ルート: ${s.route}`;el.back.disabled=state.index===0;el.next.textContent=state.index===contract.count-1?'完了':'Next';el.completion.classList.toggle('show',state.completed);el.resume.disabled=state.completed&&state.index===contract.count-1;const route=runtimeRoute(s);const current=el.frame.getAttribute('data-route');if(current!==route){el.frame.setAttribute('data-route',route);el.status.textContent='製品画面を読み込み中…';el.highlight.classList.remove('show');el.frame.src=route;loadToken++}else{positionHighlight()}saveState()}
+function setIndex(next,opts={}){state.index=Math.max(0,Math.min(contract.count-1,next));if(!opts.keepCompleted)state.completed=false;saveState();render();openCard(false)}
+function next(){if(state.index>=contract.count-1){state.completed=true;saveState();render();el.status.textContent='First10を完了しました。';el.replay.focus();return}setIndex(state.index+1)}
+function back(){if(state.index>0)setIndex(state.index-1)}
+function skip(){const n=step().step;if(!state.skipped.includes(n))state.skipped.push(n);saveState();next()}
+function replay(){resetState();render();openCard();}
+function resume(){loadState();render();openCard()}
+function start(){resetState();render();openCard()}
+function clampCard(){const r=el.card.getBoundingClientRect(),margin=6;let x=Math.min(Math.max(margin,state.card.x),Math.max(margin,innerWidth-r.width-margin));let y=Math.min(Math.max(margin,state.card.y),Math.max(margin,innerHeight-r.height-margin));state.card={x,y};el.card.style.left=x+'px';el.card.style.top=y+'px';saveState()}
+function onPointerDown(e){if(e.button!==undefined&&e.button!==0)return;drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:state.card.x,y:state.card.y};el.handle.setPointerCapture?.(e.pointerId);e.preventDefault()}
+function onPointerMove(e){if(!drag||e.pointerId!==drag.id)return;state.card.x=drag.x+(e.clientX-drag.startX);state.card.y=drag.y+(e.clientY-drag.startY);clampCard();e.preventDefault()}
+function onPointerUp(e){if(!drag||e.pointerId!==drag.id)return;drag=null;saveState()}
+el.handle.addEventListener('pointerdown',onPointerDown);el.handle.addEventListener('pointermove',onPointerMove);el.handle.addEventListener('pointerup',onPointerUp);el.handle.addEventListener('pointercancel',onPointerUp);
+el.frame.addEventListener('load',()=>{setTimeout(()=>{positionHighlight()},350)});addEventListener('resize',()=>{clampCard();positionHighlight()});
+el.start.addEventListener('click',start);el.resume.addEventListener('click',resume);el.replayTop.addEventListener('click',replay);el.launcher.addEventListener('click',resume);el.back.addEventListener('click',back);el.skip.addEventListener('click',skip);el.replay.addEventListener('click',replay);el.close.addEventListener('click',closeCard);el.next.addEventListener('click',next);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){e.preventDefault();closeCard();return}if(!isOpen())return;if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();next()}else if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();back()}else if(e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();skip()}});
+async function init(){try{const res=await fetch(CONTRACT_URL,{cache:'no-store'});if(!res.ok)throw new Error('contract HTTP '+res.status);contract=await res.json();if(contract.count!==10||contract.steps.length!==10)throw new Error('First10 count mismatch');loadState();render();clampCard();el.resume.disabled=false;window.DPROTutorialQA={version:VERSION,getContract:()=>contract,getState:()=>JSON.parse(JSON.stringify(state)),goStep:i=>setIndex(i),start,replay,resume,next,back,skip,close:closeCard,open:openCard,positionHighlight,storageKey:STORAGE_KEY};}catch(err){el.status.textContent='Tutorial契約の読み込みに失敗しました: '+err.message;console.error('[DPRO Tutorial]',err)}}
+init();
+})();
+</script>
+</body></html>
