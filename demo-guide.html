@@ -91,13 +91,13 @@ a{color:inherit}.page{width:min(1140px,calc(100% - 24px));margin:0 auto;padding:
 const CONFIG = {
   "systemName": "DPRO YOGA LINE",
   "pageTitle": "DPRO YOGA LINE｜公開操作デモ・画面一覧",
-  "heroCopy": "体験予約から参加・レッスン記録・次回案内／予約まで。お客様と店舗側の流れを、実際の画面で順番に確認できます。",
+  "heroCopy": "体験予約から参加・レッスン記録・次回案内／予約まで。架空データ専用の操作DEMOで順番に確認できます。",
   "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-yoga.html",
-  "primaryDemoUrl": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/index.html",
-  "notice": "公開デモでは実在する氏名・電話番号・体調・身体のお悩み等を入力せず、必ず架空の内容を使用してください。管理系画面ではデモ用情報だけを使用してください。",
-  "screenIntro": "最初に01の体験予約を確認し、その後、会員ページ→当日運用→オーナー管理の順に進むと、ヨガ・ピラティス向けの一連の運用を短時間で確認できます。",
+  "primaryDemoUrl": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=customer",
+  "notice": "管理DEMOコード：1234。全画面が独立した模擬操作です。本番API・DB・LINE送信・実予約には接続しません。実在する氏名・電話番号・身体情報は入力しないでください。再読み込みで初期化されます。",
+  "screenIntro": "体験予約・会員履歴・当日運用・オーナー管理の模擬画面を選択できます。どの入口もコード1234で体験できます。",
   "journeyIntro": "体験前の予約から、参加後のレッスン記録と次回案内までがつながる流れを確認します。",
-  "adminCode": "",
+  "adminCode": "1234",
   "quickInfo": [
     {
       "label": "CUSTOMER FLOW",
@@ -105,11 +105,11 @@ const CONFIG = {
     },
     {
       "label": "DEMO INFO",
-      "text": "公開デモは架空情報のみ。管理系画面は demo=1 で営業デモ確認。"
+      "text": "DEMOコード1234。すべて架空データ専用・実APIには接続しません。"
     },
     {
       "label": "SCREEN STRUCTURE",
-      "text": "既存の実画面4つで、予約・会員・現場・管理を確認"
+      "text": "お客様・会員・店頭・オーナーの4つの模擬入口。"
     }
   ],
   "screens": [
@@ -122,9 +122,9 @@ const CONFIG = {
         "事前ヒアリング",
         "日時選択"
       ],
-      "note": "最初にここを確認。氏名・電話番号・身体のお悩みは必ず架空の内容を使用してください。",
-      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/index.html",
-      "cta": "体験予約を開く",
+      "note": "コード1234。架空データのみで体験できます。本番認証や実際の登録・送信は行いません。",
+      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=customer",
+      "cta": "模擬画面を開く（1234）",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-yoga.html"
     },
     {
@@ -136,9 +136,9 @@ const CONFIG = {
         "受講履歴",
         "再予約"
       ],
-      "note": "本番ではLINE本人確認を優先する画面です。公開デモでは実在する電話番号を入力しないでください。",
-      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/member.html",
-      "cta": "会員ページを開く",
+      "note": "コード1234。架空データのみで体験できます。本番認証や実際の登録・送信は行いません。",
+      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=member",
+      "cta": "模擬画面を開く（1234）",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-yoga.html"
     },
     {
@@ -150,9 +150,9 @@ const CONFIG = {
         "進捗管理",
         "レッスン記録"
       ],
-      "note": "営業デモ用の管理操作だけを使用し、実在顧客情報は入力しないでください。",
-      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-ipad.html?demo=1",
-      "cta": "店頭・スタッフ画面を開く",
+      "note": "コード1234。架空データのみで体験できます。本番認証や実際の登録・送信は行いません。",
+      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=staff",
+      "cta": "模擬画面を開く（1234）",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-yoga.html"
     },
     {
@@ -164,9 +164,9 @@ const CONFIG = {
         "顧客管理",
         "次回案内"
       ],
-      "note": "デモ用管理画面です。営業確認では架空のデータだけを使用してください。",
-      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner.html?demo=1",
-      "cta": "オーナー管理を開く",
+      "note": "コード1234。架空データのみで体験できます。本番認証や実際の登録・送信は行いません。",
+      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=home",
+      "cta": "模擬画面を開く（1234）",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-yoga.html"
     }
   ],
